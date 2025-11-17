@@ -15,7 +15,6 @@ public class PasswordHasherService : IPasswordHasher
     {
         return _hasher.HashPassword(null!, password);
     }
-
     public bool Verify(string hash, string password)
     {
         var result = _hasher.VerifyHashedPassword(null!, hash, password);
