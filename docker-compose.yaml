@@ -16,3 +16,13 @@ services:
 
 volumes:
   pgdata:
+
+
+# services:
+#   app-service:
+#     environment:
+#       - StorageService__ApiKey=your-internal-secret-key-here
+
+#   storage-service:
+#     environment:
+#       - GrpcSettings__ApiKey=your-internal-secret-key-here
