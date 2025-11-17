@@ -15,7 +15,7 @@ public static partial class ServiceCollectionExtensions
         {
             options.Address = new Uri(grpcUrl);
         });
-
+        services.AddScoped<IUploadService, UploadService>();
         return services;
     }
 }
