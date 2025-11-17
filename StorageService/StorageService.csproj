@@ -7,7 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.71.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.10" />
+    <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.71.0" />
   </ItemGroup>
-
+  <ItemGroup>
+    <Protobuf Include="../Protos/storage.proto" GrpcServices="Server" />
+  </ItemGroup>
 </Project>

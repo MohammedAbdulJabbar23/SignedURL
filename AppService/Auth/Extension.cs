@@ -3,7 +3,7 @@ using AppService.Services;
 
 namespace AppService.Extensions;
 
-public static class ServiceCollectionExtensions
+public static partial class ServiceCollectionExtensions
 {
     public static IServiceCollection AddAuthServices(this IServiceCollection services)
     {

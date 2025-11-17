@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+option csharp_namespace = "StorageService.Protos";
+
+package storage;
+
+service Storage {
+  rpc CreatePresignedUrl (CreatePresignedUrlRequest) returns (CreatePresignedUrlResponse);
+}
+
+message CreatePresignedUrlRequest {
+  string file_name = 1;
+  string content_type = 2;
+  int64 file_size_bytes = 3;
+  string user_id = 4;
+  string correlation_id = 5;
+}
+
+message CreatePresignedUrlResponse {
+  string upload_token = 1;
+  string upload_url = 2;
+  string expires_at = 3;
+  int64 max_size_bytes = 4;
+  repeated string allowed_content_types = 5;
+  string signature = 6;
+}
+
