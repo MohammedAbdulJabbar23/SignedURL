@@ -1,27 +1,31 @@
+using System.Security.Cryptography.Xml;
 using StorageService.Services;
+using StorageService.Upload.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(5246, listenOptions =>
     {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
         listenOptions.UseHttps("cert.pfx", "YourPasswordHere");
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection(); // For debugging with tools like grpcurl
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 
+builder.Services.AddScoped<ISignatureService, SignatureService>();
+builder.Services.AddSingleton<IFileStorageService, FileStorageService>();
+builder.Services.AddScoped<IUploadService, UploadService>();
+builder.Services.AddSwaggerGen();
 var app = builder.Build();
+app.UseHttpsRedirection();
 app.UseRouting();
 
-app.MapGrpcService<StorageGrpcService>();
 
 
 app.Use(async (context, next) =>
@@ -41,12 +45,15 @@ app.Use(async (context, next) =>
     
     await next();
 });
+
+app.MapGrpcService<StorageGrpcService>();
+app.MapControllers();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
-
 app.Run();
 
 
