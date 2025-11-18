@@ -6,6 +6,8 @@ package storage;
 
 service Storage {
   rpc CreatePresignedUrl (CreatePresignedUrlRequest) returns (CreatePresignedUrlResponse);
+  rpc ValidateImage (ValidateImageRequest) returns (ValidateImageResponse);
+  rpc GetImageMetadata (GetImageMetadataRequest) returns (GetImageMetadataResponse);
 }
 
 message CreatePresignedUrlRequest {
@@ -25,3 +27,33 @@ message CreatePresignedUrlResponse {
   string signature = 6;
 }
 
+
+message ValidateImageRequest {
+  string image_id = 1;
+  string user_id = 2;
+  string correlation_id = 3;
+}
+message ValidateImageResponse {
+  bool exists = 1;
+  bool is_valid = 2;
+  string message = 3;
+  ImageMetadata metadata = 4;
+}
+message GetImageMetadataRequest {
+  string image_id = 1;
+  string correlation_id = 2;
+}
+
+message GetImageMetadataResponse {
+  bool found = 1;
+  ImageMetadata metadata = 2;
+}
+
+message ImageMetadata {
+  string image_id = 1;
+  string file_name = 2;
+  string content_type = 3;
+  int64 file_size_bytes = 4;
+  string uploaded_at = 5;
+  string user_id = 6;
+}

@@ -11,6 +11,7 @@ public interface IStorageServiceClient
         long fileSizeBytes,
         string userId,
         string correlationId);
+    Task<ValidateImageResponse> ValidateImageAsync(ValidateImageRequest request);
 }
 
 public class StorageServiceClient : IStorageServiceClient
@@ -84,5 +85,103 @@ public class StorageServiceClient : IStorageServiceClient
             throw;
         }
     }
+    public async Task<ValidateImageResponse> ValidateImageAsync(ValidateImageRequest request)
+    {
+        _logger.LogInformation(
+            "[{CorrelationId}] Calling Storage Service gRPC: ValidateImage for {ImageId}",
+            request.CorrelationId,
+            request.ImageId
+        );
 
+        try
+        {
+            var newRequest = new ValidateImageRequest
+            {
+                ImageId = request.ImageId,
+                UserId = request.UserId,
+                CorrelationId = request.CorrelationId
+            };
+
+            var response = await _grpcClient.ValidateImageAsync(
+                request,
+                deadline: DateTime.UtcNow.AddSeconds(10)
+            );
+
+            _logger.LogInformation(
+                "[{CorrelationId}] Storage Service gRPC response: Image {ImageId} valid={IsValid}",
+                request.CorrelationId,
+                request.ImageId,
+                response.IsValid
+            );
+
+            return response;
+        }
+        catch (RpcException ex)
+        {
+            _logger.LogError(
+                ex,
+                "[{CorrelationId}] gRPC error calling Storage Service: {Status} - {Detail}",
+                request.CorrelationId,
+                ex.StatusCode,
+                ex.Status.Detail
+            );
+            throw new InvalidOperationException($"Storage service error: {ex.Status.Detail}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "[{CorrelationId}] Unexpected error calling Storage Service",
+                request.CorrelationId
+            );
+            throw;
+        }
+    }
+
+    public async Task<GetImageMetadataResponse> GetImageMetadataAsync(
+        string imageId,
+        string correlationId)
+    {
+        _logger.LogInformation(
+            "[{CorrelationId}] Calling Storage Service gRPC: GetImageMetadata for {ImageId}",
+            correlationId,
+            imageId
+        );
+
+        try
+        {
+            var request = new GetImageMetadataRequest
+            {
+                ImageId = imageId,
+                CorrelationId = correlationId
+            };
+
+            var response = await _grpcClient.GetImageMetadataAsync(
+                request,
+                deadline: DateTime.UtcNow.AddSeconds(10)
+            );
+
+            return response;
+        }
+        catch (RpcException ex)
+        {
+            _logger.LogError(
+                ex,
+                "[{CorrelationId}] gRPC error calling Storage Service: {Status} - {Detail}",
+                correlationId,
+                ex.StatusCode,
+                ex.Status.Detail
+            );
+            throw new InvalidOperationException($"Storage service error: {ex.Status.Detail}", ex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "[{CorrelationId}] Unexpected error calling Storage Service",
+                correlationId
+            );
+            throw;
+        }
+    }
 }

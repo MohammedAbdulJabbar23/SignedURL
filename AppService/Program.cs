@@ -12,7 +12,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddControllers();
 builder.Services.AddAuthServices()
-    .AddSignedUrl(builder.Configuration); 
+    .AddSignedUrl(builder.Configuration)
+    .AddProductServices(); 
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -34,7 +35,6 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// 2️⃣ Add Authorization middleware
 builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
