@@ -11,6 +11,7 @@ public interface IFileStorageService
     Task<string> SaveFileAsync(string token, Stream fileStream, string contentType);
     Task<ImageMetadata?> GetImageMetadataAsync(string imageId);
     Task<string?> GetImagePathAsync(string imageId);
+    Task<bool> ValidateImageExistsAsync(string imageId, string userId);
 }
 
 public class FileStorageService : IFileStorageService
@@ -120,6 +121,27 @@ public class FileStorageService : IFileStorageService
         );
 
         return imageId;
+    }
+    public async Task<bool> ValidateImageExistsAsync(string imageId, string userId)
+    {
+        var metadata = await GetImageMetadataAsync(imageId);
+        if (metadata == null)
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrEmpty(userId) && metadata.UserId != userId)
+        {
+            _logger.LogWarning(
+                "User {RequestUserId} attempted to access image {ImageId} owned by {OwnerUserId}",
+                userId,
+                imageId,
+                metadata.UserId
+            );
+            return false;
+        }
+
+        return File.Exists(metadata.FilePath);
     }
 
     public Task<ImageMetadata?> GetImageMetadataAsync(string imageId)
