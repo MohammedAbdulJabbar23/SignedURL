@@ -9,12 +9,14 @@ public class StorageGrpcService : Storage.StorageBase
 {
     private readonly IFileStorageService _fileStorageService;
     private readonly IConfiguration _configuration;
+    private readonly ISignatureService _signatureService;
     private readonly ILogger<StorageGrpcService> _logger;
-    public StorageGrpcService(IFileStorageService fileStorageService, IConfiguration config, ILogger<StorageGrpcService> logger)
+    public StorageGrpcService(ISignatureService signatureService, IFileStorageService fileStorageService, IConfiguration config, ILogger<StorageGrpcService> logger)
     {
         _fileStorageService = fileStorageService;
         _configuration = config;
         _logger = logger;
+        _signatureService = signatureService;
     }
     public override async Task<CreatePresignedUrlResponse> CreatePresignedUrl(CreatePresignedUrlRequest request, ServerCallContext ctx)
     {
@@ -65,7 +67,7 @@ public class StorageGrpcService : Storage.StorageBase
                     $"only images are allowed. {request.ContentType} is not allowed"
                 ));
             }
-            var Signature = "";
+            var Signature = _signatureService.GenerateSignature(request.FileName, request.ContentType, request.FileSizeBytes, expiresAt, request.UserId);
             var metadata = new UploadMetadata
             {
                 FileName = request.FileName,
@@ -73,6 +75,7 @@ public class StorageGrpcService : Storage.StorageBase
                 FileSizeBytes = request.FileSizeBytes,
                 MaxSizeBytes = maxSizeBytes,
                 ExpiresAt = expiresAt,
+                Signature = Signature,
                 UserId = request.UserId,
                 AllowedContentTypes = allowedContentTypes
             };

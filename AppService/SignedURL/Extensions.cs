@@ -17,7 +17,7 @@ public static partial class ServiceCollectionExtensions
         }).AddCallCredentials((context, metadata) =>
         {
             // Add API key to every gRPC call
-            metadata.Add("x-api-key", configuration["StorageService:ApiKey"]);
+            metadata.Add("x-api-key", configuration["StorageService:ApiKey"]!);
             return Task.CompletedTask;
         });
         services.AddScoped<IUploadService, UploadService>();
