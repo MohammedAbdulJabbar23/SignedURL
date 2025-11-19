@@ -11,9 +11,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
+
 builder.Services.AddAuthServices()
     .AddSignedUrl(builder.Configuration)
     .AddProductServices(); 
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -35,6 +37,9 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+// Add health checks
+builder.Services.AddHealthChecks();
+
 builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -46,5 +51,29 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// Add UseRouting BEFORE authentication/authorization
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Map health checks
+app.MapHealthChecks("/health");
 app.MapControllers();
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    try
+    {
+        Console.WriteLine("Applying database migrations...");
+        dbContext.Database.Migrate();
+        Console.WriteLine("✓ Migrations applied successfully");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"✗ Migration failed: {ex.Message}");
+        throw;
+    }
+}
+
 app.Run();

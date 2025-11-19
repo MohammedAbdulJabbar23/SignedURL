@@ -8,7 +8,6 @@ namespace AppService.Controllers;
 
 [ApiController]
 [Route("api")]
-[Authorize]
 public class UploadController : ControllerBase
 {
     private readonly IUploadService _uploadService;
@@ -23,6 +22,7 @@ public class UploadController : ControllerBase
     }
 
     [HttpPost("upload-url")]
+    [Authorize]
     public async Task<IActionResult> GetUploadUrl([FromBody] UploadUrlRequest request)
     {
         var correlationId = HttpContext.TraceIdentifier;

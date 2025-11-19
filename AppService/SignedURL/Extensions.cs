@@ -19,6 +19,13 @@ public static partial class ServiceCollectionExtensions
             // Add API key to every gRPC call
             metadata.Add("x-api-key", configuration["StorageService:ApiKey"]!);
             return Task.CompletedTask;
+        })
+        .ConfigurePrimaryHttpMessageHandler(() =>
+{
+            var handler = new HttpClientHandler();
+            handler.ServerCertificateCustomValidationCallback =
+            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+            return handler;
         });
         services.AddScoped<IUploadService, UploadService>();
         return services;

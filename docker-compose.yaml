@@ -13,16 +13,77 @@ services:
       - "5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks:
+      - aau-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d aautest"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  storageservice:
+    build:
+      context: .
+      dockerfile: StorageService/StorageService.Dockerfile
+    container_name: storageservice-aau
+    restart: always
+    ports:
+      - "5246:5246"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Storage__BaseUrl=https://storageservice:5246
+      - Storage__MaxFileSizeMB=5
+      - Storage__UrlExpiryMinutes=15
+      - Storage__UploadDirectory=/app/uploads
+      - GrpcSettings__ApiKey=thisIsAnInsideJobTHatWeshouldbeawareof777
+    volumes:
+      - storage-uploads:/app/uploads
+    networks:
+      - aau-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -k -f https://localhost:5246/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  appservice:
+    build:
+      context: .
+      dockerfile: AppService/AppService.Dockerfile
+    container_name: appservice-aau
+    restart: always
+    ports:
+      - "5257:5257"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:5257
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=aautest;Username=root;Password=mohammed
+      - StorageService__GrpcUrl=https://storageservice:5246
+      - StorageService__ApiKey=thisIsAnInsideJobTHatWeshouldbeawareof777
+      - JwtSettings__Secret=mynameislauraimanannoyingyoutubeadvertaismentonyoutubeggsssss
+      - JwtSettings__Issuer=AppService
+      - JwtSettings__Audience=SellerClient
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storageservice:
+        condition: service_started
+    networks:
+      - aau-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5257/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  aau-network:
+    driver: bridge
 
 volumes:
   pgdata:
-
-
-# services:
-#   app-service:
-#     environment:
-#       - StorageService__ApiKey=your-internal-secret-key-here
-
-#   storage-service:
-#     environment:
-#       - GrpcSettings__ApiKey=your-internal-secret-key-here
+    driver: local
+  storage-uploads:
+    driver: local
