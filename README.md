@@ -13,7 +13,6 @@ POST http://localhost:5257/api/upload-url
 
 ```
 Content-Type: application/json
-x-api-key: <YOUR_API_KEY>
 ```
 
 ### Request Body
